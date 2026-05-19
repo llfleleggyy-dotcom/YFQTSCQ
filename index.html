@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发排版文案切图生成器 - 禾创好玩专属设计资产</title>
+    <!-- Tailwind CSS (本地离线版) -->
+    <script src="assets/tailwind.js"></script>
+    <!-- FontAwesome (本地离线版) -->
+    <link rel="stylesheet" href="assets/fontawesome-all.min.css">
+    <!-- html2canvas (本地离线版) -->
+    <script src="assets/html2canvas.min.js"></script>
+    <!-- gif.js：支持 GIF 透明色索引（gifshot 会把透明区域变成黑底） -->
+    <script src="assets/gif.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif SC"', 'STSong', 'SimSun', 'Songti SC', 'serif'],
+                        sans: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', '"Hiragino Sans GB"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffaf1',
+                            100: '#fdf2f2',
+                            500: '#d97706',
+                            600: '#b45309',
+                            800: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .silver-title {
+            font-family: 'Noto Serif SC', STSong, SimSun, Songti SC, serif;
+            font-weight: 700;
+        }
+        #card-icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        @keyframes custom-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes custom-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        @keyframes custom-swing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+        @keyframes custom-flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .anim-bounce { animation: custom-bounce 1.5s infinite ease-in-out; }
+        .anim-pulse { animation: custom-pulse 1.5s infinite ease-in-out; }
+        .anim-swing { animation: custom-swing 1.5s infinite ease-in-out; }
+        .anim-flash { animation: custom-flash 1.5s infinite ease-in-out; }
+    </style>
+</head>
+<body class="bg-amber-50/20 font-sans min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-amber-100 py-4 px-6 shrink-0 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                <i class="fa-solid fa-feather-pointed text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-serif font-bold text-slate-800 text-lg">银发排版文案切图器</h1>
+                <p class="text-[10px] text-slate-400">"禾创好玩" 公路旅行首屏叙事卡片高效输出资产 · 离线版</p>
+            </div>
+        </div>
+        <span class="bg-amber-50 text-brand-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+            <span>离线切图画布就绪</span>
+        </span>
+    </header>
+
+    <main class="flex-grow flex flex-col lg:flex-row overflow-hidden h-[calc(100vh-73px)]">
+
+        <section class="w-full lg:w-[42%] bg-white border-r border-amber-100 p-5 lg:p-6 overflow-y-auto no-scrollbar shrink-0 flex flex-col justify-between">
+            <div class="space-y-5">
+
+                <!-- AI文案生成 (离线模式下需联网+API Key) -->
+                <div class="bg-brand-50 p-4 rounded-xl border border-amber-200/60">
+                    <h3 class="font-serif font-bold text-brand-800 text-xs mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>AI 老友慢生活情怀文案生成 (需联网)</span>
+                    </h3>
+                    <p class="text-[10px] text-slate-500 leading-relaxed mb-3">
+                        输入简单的出发主题，Gemini大模型会自动为您一键生成饱含深情的卡片文案。离线使用时请手动编辑下方文案。
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="ai-text-concept" type="text" placeholder="输入灵感，如：老知青聚聚、慢节奏看夕阳..." class="flex-grow bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <button onclick="generateSilverAICopy()" id="ai-text-btn" class="bg-brand-500 hover:bg-brand-600 text-white px-3.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-pen-fancy"></i>
+                            <span>润色文案</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="font-serif font-bold text-slate-800 text-sm border-l-4 border-brand-500 pl-2">手动卡片内容编辑</h4>
+
+                    <div class="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-gray-100 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">1. 顶部小圆角徽章文字</label>
+                            <input id="in-badge" type="text" value="开启探索新温区" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">2. 长卷故事主标题 (支持换行)</label>
+                            <textarea id="in-title" rows="2" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">第一页：觉醒时刻 🏔&#10;退休不是终点，是探索的起点</textarea>
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">3. 开头问候语</label>
+                            <input id="in-greeting" type="text" value="致忙碌了大半辈子的您" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">4. 温情故事白色大卡片内容</label>
+                            <textarea id="in-body" rows="4" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500 text-xs leading-relaxed" oninput="renderLiveCard()">习惯了为家庭操心、为工作奉献。退休后突然面对大把闲置的时间和微信里沉睡的挚友群，是不是有些无措？车钥匙已备好，这一趟不为打卡景点，只为与最好的朋友体面重逢！</textarea>
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">5. 底部金黄色钥匙提示框内容</label>
+                            <div class="flex gap-2">
+                                <select id="in-icon" class="bg-white border border-gray-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="renderLiveCard()">
+                                    <option value="fa-key">🔑 钥匙图标</option>
+                                    <option value="fa-mug-hot">🍵 茶杯图标</option>
+                                    <option value="fa-camera">📸 相机图标</option>
+                                    <option value="fa-route">🚌 房车图标</option>
+                                </select>
+                                <input id="in-hint" type="text" value="一辆房车，就是老友们的移动会客厅" class="flex-grow bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">6. 提示框图标动画效果</label>
+                            <select id="in-animation" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="renderLiveCard()">
+                                <option value="none">无动效 (静态图片风格)</option>
+                                <option value="bounce" selected>跳动效果 (🔑 浮空跳跃)</option>
+                                <option value="pulse">呼吸效果 (🔑 渐大渐小)</option>
+                                <option value="swing">微旋效果 (🔑 左右摇晃)</option>
+                                <option value="flash">闪烁效果 (🔑 亮暗渐变)</option>
+                            </select>
+                        </div>
+
+                        <div class="border-t border-gray-200 pt-3 mt-1 space-y-3">
+                            <h5 class="font-bold text-slate-700 text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-sliders text-brand-500"></i>
+                                <span>7. 字体与图标大小微调 (单位: 像素)</span>
+                            </h5>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">徽章字号 (Badge)</label>
+                                    <input id="size-badge-px" type="number" min="8" max="24" value="10" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">主标题字号 (Title)</label>
+                                    <input id="size-title-px" type="number" min="12" max="36" value="22" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">问候语字号 (Greeting)</label>
+                                    <input id="size-greeting-px" type="number" min="8" max="24" value="11" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">大卡片正文 (Body)</label>
+                                    <input id="size-body-px" type="number" min="8" max="24" value="11" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">提示框字号 (Hint)</label>
+                                    <input id="size-hint-px" type="number" min="8" max="24" value="10" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 block mb-1">提示框图标尺寸 (Icon Size)</label>
+                                    <input id="size-icon-px" type="number" min="8" max="30" value="12" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveCard()">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Export controls -->
+            <div class="mt-4 pt-4 border-t border-amber-100 space-y-3 shrink-0">
+                <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs text-slate-600">
+                    <span class="font-medium"><i class="fa-solid fa-circle-half-stroke mr-1"></i> 导出背景样式选择：</span>
+                    <div class="flex gap-2">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="radio" name="bg-type" value="trans" checked onchange="toggleCanvasBg('trans')" class="accent-brand-500">
+                            <span>透明背景</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="radio" name="bg-type" value="cream" onchange="toggleCanvasBg('cream')" class="accent-brand-500">
+                            <span>经典奶茶底色</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportCardToPNG()" class="bg-slate-700 hover:bg-slate-800 text-white py-3.5 rounded-xl font-bold text-[11px] shadow-md transition flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-image text-xs"></i>
+                        <span>导出高清静态 PNG</span>
+                    </button>
+                    <button onclick="exportCardToGIF()" class="bg-brand-500 hover:bg-brand-600 text-white py-3.5 rounded-xl font-bold text-[11px] shadow-md transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-film text-xs"></i>
+                        <span>一键导出灵动 GIF</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PREVIEW CANVAS (58%) -->
+        <section class="flex-grow bg-slate-100 p-4 lg:p-6 flex flex-col items-center justify-center relative overflow-hidden">
+
+            <div class="absolute left-6 top-6 z-10 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-[10px] flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-crop-simple animate-pulse"></i>
+                <span>排版画布：最终导出的位图边缘将完全紧贴虚线边框</span>
+            </div>
+
+            <div class="p-6 bg-transparent border-2 border-dashed border-gray-300 rounded-3xl relative transition-all" id="render-target-card" style="width: 360px;">
+
+                <div class="w-full flex flex-col items-center">
+
+                    <div id="card-badge" class="bg-brand-100 text-brand-600 px-3 py-1 rounded-full text-[10px] font-bold tracking-wide text-center">
+                        开启探索新温区
+                    </div>
+
+                    <h2 id="card-title" class="silver-title text-center text-[22px] text-slate-800 leading-snug mt-3 mb-5 whitespace-pre-wrap">第一页：觉醒时刻 🏔<br>退休不是终点，是探索的起点</h2>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-[0_4px_15px_rgba(217,119,6,0.04)] border border-amber-100/60 w-full">
+                        <span id="card-greeting-container" class="text-[11px] font-bold text-slate-700 block mb-2 flex items-center gap-1.5">
+                            <span id="card-greeting">致忙碌了大半辈子的您</span> <span class="text-xs">💌</span>
+                        </span>
+                        <p id="card-body" class="text-[11px] text-slate-600 leading-relaxed text-justify font-sans">
+                            习惯了为家庭操心、为工作奉献。退休后突然面对大把闲置的时间和微信里沉睡的挚友群，是不是有些无措？车钥匙已备好，这一趟不为打卡景点，只为与最好的朋友体面重逢！
+                        </p>
+
+                        <div class="mt-4 bg-amber-50/70 border border-amber-200/50 px-3 py-2.5 rounded-xl flex items-start gap-2.5">
+                            <div class="text-brand-500 text-xs pt-0.5 shrink-0 flex items-center justify-center" id="card-icon-container">
+                                <i id="card-icon" class="fa-solid fa-key" style="display: inline-flex; align-items: center; justify-content: center; line-height: 1;"></i>
+                            </div>
+                            <div id="card-hint" class="text-[10px] text-brand-800 font-bold leading-normal">
+                                一辆房车，就是老友们的移动会客厅
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- CUSTOM POPUP / MODAL -->
+    <div id="ui-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition transform scale-95 border border-amber-100">
+            <div class="bg-brand-50 p-4 border-b border-amber-200 flex justify-between items-center">
+                <h3 id="modal-title" class="font-serif font-bold text-brand-800 text-base">系统提示</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 text-slate-700 text-xs leading-relaxed">
+            </div>
+            <div class="bg-gray-50 p-3 border-t border-gray-100 flex justify-end gap-2">
+                <button id="modal-btn-ok" onclick="closeModal()" class="px-4 py-2 bg-brand-500 rounded-lg text-[10px] font-bold text-white active:scale-95 transition">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 离线版本：所有依赖均已本地化。AI润色功能需要配置API Key和网络连接。
+        // 如需启用AI功能，请在下方 apiKey 填入你的 Gemini API Key。
+        const apiKey = "";
+
+        window.onload = function() {
+            renderLiveCard();
+        };
+
+        function renderLiveCard() {
+            const badgeText = document.getElementById('in-badge').value.trim();
+            const titleText = document.getElementById('in-title').value;
+            const greetingText = document.getElementById('in-greeting').value.trim();
+            const bodyText = document.getElementById('in-body').value.trim();
+            const hintText = document.getElementById('in-hint').value.trim();
+            const selectedIconClass = document.getElementById('in-icon').value;
+            const activeAnimation = document.getElementById('in-animation').value;
+
+            const badgeSize = parseInt(document.getElementById('size-badge-px').value) || 10;
+            const titleSize = parseInt(document.getElementById('size-title-px').value) || 22;
+            const greetingSize = parseInt(document.getElementById('size-greeting-px').value) || 11;
+            const bodySize = parseInt(document.getElementById('size-body-px').value) || 11;
+            const hintSize = parseInt(document.getElementById('size-hint-px').value) || 10;
+            const iconSize = parseInt(document.getElementById('size-icon-px').value) || 12;
+
+            const badgeEl = document.getElementById('card-badge');
+            badgeEl.innerText = badgeText || "禾创好玩";
+            badgeEl.style.fontSize = `${badgeSize}px`;
+
+            const titleEl = document.getElementById('card-title');
+            titleEl.innerText = titleText || "新故事篇章";
+            titleEl.style.fontSize = `${titleSize}px`;
+
+            const greetingEl = document.getElementById('card-greeting');
+            greetingEl.innerText = greetingText || "致忙碌了大半辈子的您";
+
+            const greetingContainer = document.getElementById('card-greeting-container');
+            greetingContainer.style.fontSize = `${greetingSize}px`;
+
+            const bodyEl = document.getElementById('card-body');
+            bodyEl.innerText = bodyText || "请输入详细的故事长文描述文本...";
+            bodyEl.style.fontSize = `${bodySize}px`;
+
+            const hintEl = document.getElementById('card-hint');
+            hintEl.innerText = hintText || "随行房车，老友重聚";
+            hintEl.style.fontSize = `${hintSize}px`;
+
+            const iconEl = document.getElementById('card-icon');
+            let cleanIconClasses = `fa-solid ${selectedIconClass} flex items-center justify-center`;
+            if (activeAnimation !== 'none') {
+                cleanIconClasses += ` anim-${activeAnimation}`;
+            }
+            iconEl.className = cleanIconClasses;
+            iconEl.style.fontSize = `${iconSize}px`;
+            iconEl.style.lineHeight = "1";
+        }
+
+        function toggleCanvasBg(type) {
+            const target = document.getElementById('render-target-card');
+            if (type === 'cream') {
+                target.style.backgroundColor = '#fffaf1';
+            } else {
+                target.style.backgroundColor = 'transparent';
+            }
+        }
+
+        function getExportBgType() {
+            return document.querySelector('input[name="bg-type"]:checked').value;
+        }
+
+        /** 从画布四边泛洪，去掉 html2canvas 误填的纯黑/近黑背景，保留文案与卡片 */
+        function stripEdgeBlackBackground(canvas) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const data = imageData.data;
+            const visited = new Uint8Array(w * h);
+            const queue = [];
+
+            const isBgPixel = (px) => {
+                const r = data[px];
+                const g = data[px + 1];
+                const b = data[px + 2];
+                const a = data[px + 3];
+                return a > 0 && r <= 12 && g <= 12 && b <= 12;
+            };
+
+            const tryPush = (x, y) => {
+                if (x < 0 || x >= w || y < 0 || y >= h) return;
+                const idx = y * w + x;
+                if (visited[idx]) return;
+                const px = idx * 4;
+                if (!isBgPixel(px)) return;
+                visited[idx] = 1;
+                queue.push(idx);
+            };
+
+            for (let x = 0; x < w; x++) {
+                tryPush(x, 0);
+                tryPush(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+                tryPush(0, y);
+                tryPush(w - 1, y);
+            }
+
+            while (queue.length) {
+                const idx = queue.pop();
+                const px = idx * 4;
+                data[px + 3] = 0;
+                const x = idx % w;
+                const y = (idx / w) | 0;
+                tryPush(x + 1, y);
+                tryPush(x - 1, y);
+                tryPush(x, y + 1);
+                tryPush(x, y - 1);
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            return canvas;
+        }
+
+        function prepareExportClone(cardDOM, rect, bgType) {
+            const clone = cardDOM.cloneNode(true);
+            const wrapper = document.createElement('div');
+            wrapper.setAttribute('data-export-host', '1');
+            wrapper.style.cssText = [
+                'position:fixed',
+                'left:-20000px',
+                'top:0',
+                `width:${rect.width}px`,
+                `height:${rect.height}px`,
+                'overflow:visible',
+                'margin:0',
+                'padding:0',
+                'border:none',
+                'background:transparent',
+                'background-color:rgba(0,0,0,0)',
+                'pointer-events:none',
+                'z-index:-1'
+            ].join(';');
+
+            clone.style.position = 'relative';
+            clone.style.transform = 'none';
+            clone.style.margin = '0';
+            clone.style.width = `${rect.width}px`;
+            clone.style.height = `${rect.height}px`;
+            clone.style.boxSizing = 'border-box';
+            clone.style.borderStyle = 'none';
+            clone.style.borderWidth = '0';
+            clone.style.outline = 'none';
+            clone.style.boxShadow = 'none';
+            clone.classList.remove('bg-transparent');
+
+            if (bgType === 'cream') {
+                clone.style.background = '#fffaf1';
+                clone.style.backgroundColor = '#fffaf1';
+            } else {
+                clone.style.background = 'transparent';
+                clone.style.backgroundColor = 'rgba(0,0,0,0)';
+            }
+
+            const innerCol = clone.querySelector('.flex-col');
+            if (innerCol && bgType === 'trans') {
+                innerCol.style.background = 'transparent';
+                innerCol.style.backgroundColor = 'rgba(0,0,0,0)';
+            }
+
+            const cloneIcon = clone.querySelector('#card-icon');
+            if (cloneIcon) {
+                cloneIcon.className = cloneIcon.className.replace(/anim-\w+/g, '').trim();
+                cloneIcon.style.display = 'inline-flex';
+                cloneIcon.style.alignItems = 'center';
+                cloneIcon.style.justifyContent = 'center';
+                cloneIcon.style.lineHeight = '1';
+                cloneIcon.style.verticalAlign = 'middle';
+            }
+
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+            return { clone, wrapper };
+        }
+
+        function getHtml2CanvasOptions(rect, bgType, scale) {
+            const transparent = bgType === 'trans';
+            return {
+                backgroundColor: transparent ? null : '#fffaf1',
+                scale,
+                useCORS: true,
+                logging: false,
+                width: rect.width,
+                height: rect.height,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: document.documentElement.clientWidth,
+                windowHeight: document.documentElement.clientHeight,
+                onclone: (clonedDoc, clonedElement) => {
+                    clonedDoc.documentElement.style.background = 'transparent';
+                    clonedDoc.documentElement.style.backgroundColor = 'rgba(0,0,0,0)';
+                    clonedDoc.body.style.background = 'transparent';
+                    clonedDoc.body.style.backgroundColor = 'rgba(0,0,0,0)';
+
+                    const host = clonedElement.parentElement;
+                    if (host) {
+                        host.style.background = 'transparent';
+                        host.style.backgroundColor = 'rgba(0,0,0,0)';
+                    }
+
+                    if (transparent) {
+                        clonedElement.style.background = 'transparent';
+                        clonedElement.style.backgroundColor = 'rgba(0,0,0,0)';
+                        clonedElement.querySelectorAll('.flex-col').forEach((el) => {
+                            el.style.background = 'transparent';
+                            el.style.backgroundColor = 'rgba(0,0,0,0)';
+                        });
+                    }
+                }
+            };
+        }
+
+        function finalizeExportCanvas(canvas, bgType) {
+            if (bgType === 'trans') {
+                stripEdgeBlackBackground(canvas);
+            }
+            return canvas;
+        }
+
+        const GIF_CHROMA_RGB = { r: 255, g: 0, b: 255 };
+        const GIF_CHROMA_HEX = 0xff00ff;
+        let gifWorkerBlobUrl = null;
+
+        async function getGifWorkerScriptUrl() {
+            if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
+            const workerUrl = new URL('assets/gif.worker.js', window.location.href).href;
+            let code = '';
+            try {
+                const res = await fetch(workerUrl);
+                if (!res.ok) throw new Error('fetch failed');
+                code = await res.text();
+            } catch (fetchErr) {
+                code = await new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', workerUrl, true);
+                    xhr.onload = () => (xhr.status === 200 || xhr.status === 0)
+                        ? resolve(xhr.responseText)
+                        : reject(new Error('无法加载 gif.worker.js'));
+                    xhr.onerror = () => reject(fetchErr);
+                    xhr.send();
+                });
+            }
+            if (!code || code.length < 100) {
+                throw new Error('gif.worker.js 内容无效，请检查 assets 目录');
+            }
+            gifWorkerBlobUrl = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+            return gifWorkerBlobUrl;
+        }
+
+        function loadFrameCanvasForGif(dataUrl, width, height, bgType) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    if (bgType === 'cream') {
+                        ctx.fillStyle = '#fffaf1';
+                        ctx.fillRect(0, 0, width, height);
+                    }
+                    ctx.drawImage(img, 0, 0, width, height);
+                    if (bgType === 'trans') {
+                        const imageData = ctx.getImageData(0, 0, width, height);
+                        const d = imageData.data;
+                        for (let i = 0; i < d.length; i += 4) {
+                            if (d[i + 3] < 128) {
+                                d[i] = GIF_CHROMA_RGB.r;
+                                d[i + 1] = GIF_CHROMA_RGB.g;
+                                d[i + 2] = GIF_CHROMA_RGB.b;
+                                d[i + 3] = 255;
+                            }
+                        }
+                        ctx.putImageData(imageData, 0, 0);
+                    }
+                    resolve(canvas);
+                };
+                img.onerror = () => reject(new Error('frame load failed'));
+                img.src = dataUrl;
+            });
+        }
+
+        async function buildAnimatedGif(imgFrames, bgType, onProgress) {
+            if (typeof GIF === 'undefined') {
+                throw new Error('gif.js not loaded');
+            }
+            if (!imgFrames.length) {
+                throw new Error('没有可用的动画帧');
+            }
+
+            const probe = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('gif probe failed'));
+                img.src = imgFrames[0];
+            });
+
+            const w = probe.naturalWidth || probe.width;
+            const h = probe.naturalHeight || probe.height;
+            const workerScript = await getGifWorkerScriptUrl();
+            const frameCount = imgFrames.length;
+
+            const gifOptions = {
+                workers: Math.min(2, Math.max(1, frameCount)),
+                workerScript,
+                width: w,
+                height: h,
+                quality: 10,
+                repeat: 0
+            };
+            if (bgType === 'trans') {
+                gifOptions.transparent = GIF_CHROMA_HEX;
+            } else {
+                gifOptions.background = '#fffaf1';
+            }
+
+            const gif = new GIF(gifOptions);
+            for (let i = 0; i < frameCount; i++) {
+                const frameCanvas = await loadFrameCanvasForGif(imgFrames[i], w, h, bgType);
+                gif.addFrame(frameCanvas, { copy: true, delay: 80 });
+                if (onProgress) onProgress((i + 1) / frameCount * 0.85);
+            }
+
+            return new Promise((resolve, reject) => {
+                const timeoutMs = 120000;
+                const timer = setTimeout(() => {
+                    try { gif.abort(); } catch (e) { /* ignore */ }
+                    reject(new Error('GIF 编码超时，请用本地服务器打开页面后重试'));
+                }, timeoutMs);
+
+                gif.on('finished', (blob) => {
+                    clearTimeout(timer);
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('gif read failed'));
+                    reader.readAsDataURL(blob);
+                });
+                gif.on('progress', (p) => {
+                    if (onProgress) onProgress(0.85 + p * 0.15);
+                });
+
+                try {
+                    gif.render();
+                } catch (err) {
+                    clearTimeout(timer);
+                    reject(err);
+                }
+            });
+        }
+
+        // ==================== AI文案生成 (需要联网 + API Key) ====================
+        async function generateSilverAICopy() {
+            const promptConcept = document.getElementById('ai-text-concept').value.trim();
+            const btn = document.getElementById('ai-text-btn');
+
+            if (!promptConcept) {
+                showModal("提示", "请先输入几个您想要的场景关键词（如：同学聚会大理、老战友独库）。");
+                return;
+            }
+
+            if (!apiKey) {
+                showModal("AI功能未配置", "离线模式下AI文案生成需要您配置自己的Gemini API Key。<br><br>请用记事本打开 index.html，找到 <b>const apiKey = \"\"</b> 这行，填入您的API Key即可。手动编辑文案功能完全不受影响。");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>正在润色...</span>`;
+
+            const systemPrompt = `你是一个顶级的小程序互联网文案策划师，说话极富人情世故，深知刚退休、手里有人脉的银发中老年群体的尊严、克制与情感渴望。
+            请根据用户给出的旅行或重聚概念，为小程序的长图长卷生成一套高度感性、充满号召力、绝不庸俗的UI排版文案和最适宜老年人辨识的字号参数。
+            必须直接返回符合以下结构的JSON格式字符串，不要包含任何markdown标记（如 \`\`\`json ），直接返回最纯粹的JSON字符串：
+            {
+              "badge": "顶部4至7个字的小徽章文字",
+              "title": "大号主标题，建议使用 \\n 强制换成2行",
+              "greeting": "大卡片开头的温馨问候语",
+              "body": "中间白色大卡片里的情怀故事描述长文。字数控制在100字到140字之间。",
+              "hint": "底部金黄色提示框内的标语",
+              "badgeSize": 数字(8-16, 默认10),
+              "titleSize": 数字(18-28, 默认22),
+              "greetingSize": 数字(9-14, 默认11),
+              "bodySize": 数字(10-14, 默认11),
+              "hintSize": 数字(9-12, 默认10),
+              "iconSize": 数字(10-20, 默认12)
+            }`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: promptConcept }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error("API Connection failed");
+                const data = await response.json();
+                const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!responseText) throw new Error("Empty response");
+
+                const result = JSON.parse(responseText);
+
+                document.getElementById('in-badge').value = result.badge;
+                document.getElementById('in-title').value = result.title.replace(/\\n/g, '\n');
+                document.getElementById('in-greeting').value = result.greeting || "致忙碌了大半辈子的您";
+                document.getElementById('in-body').value = result.body;
+                document.getElementById('in-hint').value = result.hint;
+                document.getElementById('size-badge-px').value = result.badgeSize || 10;
+                document.getElementById('size-title-px').value = result.titleSize || 22;
+                document.getElementById('size-greeting-px').value = result.greetingSize || 11;
+                document.getElementById('size-body-px').value = result.bodySize || 11;
+                document.getElementById('size-hint-px').value = result.hintSize || 10;
+                document.getElementById('size-icon-px').value = result.iconSize || 12;
+
+                renderLiveCard();
+                showModal("AI 润色成功", "Gemini 大模型已自动为您生成最具有银发情怀的高质量排版文案和适宜字号，右侧已同步刷新渲染！");
+
+            } catch (error) {
+                console.error("AI Error:", error);
+                showModal("服务繁忙", "AI服务暂时不可用。您可以手动编辑文案，同样能一键导出高质量图片！");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-pen-fancy"></i> <span>润色文案</span>`;
+            }
+        }
+
+        // ==================== PNG 导出 ====================
+        function exportCardToPNG() {
+            const cardDOM = document.getElementById('render-target-card');
+            const rect = cardDOM.getBoundingClientRect();
+
+            const bgType = getExportBgType();
+            const { clone, wrapper } = prepareExportClone(cardDOM, rect, bgType);
+
+            const cloneIcon = clone.querySelector('#card-icon');
+            if (cloneIcon) {
+                cloneIcon.style.transform = 'none';
+                cloneIcon.style.opacity = '1';
+            }
+
+            html2canvas(clone, getHtml2CanvasOptions(rect, bgType, 3)).then(canvas => {
+                document.body.removeChild(wrapper);
+                finalizeExportCanvas(canvas, bgType);
+                const imgDataUrl = canvas.toDataURL('image/png');
+                const titleSlug = document.getElementById('in-badge').value.trim() || 'silver_card';
+
+                const link = document.createElement('a');
+                link.href = imgDataUrl;
+                link.download = `hechuang_ui_${titleSlug}_3xHD.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showModal("高清切图导出成功", `无损大图（PNG，分辨率：${canvas.width} × ${canvas.height} px）已成功保存！`);
+            }).catch(err => {
+                console.error("Screenshot error:", err);
+                if (wrapper.parentNode) {
+                    document.body.removeChild(wrapper);
+                }
+                showModal("导出故障", "画布图层渲染超时，请检查文字中是否含有未识别的特殊字符。");
+            });
+        }
+
+        // ==================== GIF 导出 ====================
+        async function exportCardToGIF() {
+            const activeAnimation = document.getElementById('in-animation').value;
+            if (activeAnimation === 'none') {
+                showModal("提示", "请先为卡片提示框图标选择一个动画效果（如'跳动'、'呼吸'），再生成 GIF 动图。");
+                return;
+            }
+
+            if (typeof GIF === 'undefined') {
+                showModal("加载失败", "GIF 编码库未能加载。请检查 assets/gif.js 与 assets/gif.worker.js 是否存在。");
+                return;
+            }
+
+            const cardDOM = document.getElementById('render-target-card');
+            const rect = cardDOM.getBoundingClientRect();
+
+            showModal("正在制作灵动 GIF", `
+                <div class="space-y-4 text-center">
+                    <div class="flex justify-center"><i class="fa-solid fa-spinner animate-spin text-brand-500 text-3xl"></i></div>
+                    <p class="font-bold text-sm text-slate-800" id="gif-progress-title">正在准备物理渲染管线...</p>
+                    <p class="text-[11px] text-slate-500 leading-normal">正在内存中逐帧进行高保真离屏渲染，请稍候...</p>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200">
+                        <div id="gif-progress-bar" class="bg-brand-500 h-full w-0 transition-all duration-150"></div>
+                    </div>
+                </div>
+            `, false);
+
+            const totalFrames = 15;
+            const imgFrames = [];
+
+            try {
+                for (let f = 0; f < totalFrames; f++) {
+                    const progress = f / totalFrames;
+
+                    document.getElementById('gif-progress-title').innerText = `正在高保真渲染第 ${f + 1} / ${totalFrames} 帧...`;
+                    document.getElementById('gif-progress-bar').style.width = `${((f + 1) / totalFrames) * 100}%`;
+
+                    const bgType = getExportBgType();
+                    const { clone, wrapper } = prepareExportClone(cardDOM, rect, bgType);
+
+                    const cloneIcon = clone.querySelector('#card-icon');
+                    if (cloneIcon) {
+                        if (activeAnimation === 'bounce') {
+                            cloneIcon.style.transform = `translateY(${Math.sin(progress * Math.PI) * -5}px)`;
+                        } else if (activeAnimation === 'pulse') {
+                            cloneIcon.style.transform = `scale(${1 + Math.sin(progress * Math.PI) * 0.25})`;
+                        } else if (activeAnimation === 'swing') {
+                            cloneIcon.style.transform = `rotate(${Math.sin(progress * 2 * Math.PI) * 12}deg)`;
+                        } else if (activeAnimation === 'flash') {
+                            cloneIcon.style.opacity = `${0.35 + Math.sin(progress * Math.PI) * 0.65}`;
+                        }
+                    }
+
+                    const canvas = await html2canvas(clone, getHtml2CanvasOptions(rect, bgType, 2.5));
+                    document.body.removeChild(wrapper);
+                    finalizeExportCanvas(canvas, bgType);
+                    imgFrames.push(canvas.toDataURL('image/png'));
+                }
+
+                document.getElementById('gif-progress-title').innerText = "物理渲染完成！正在编码透明 GIF...";
+                const bgType = getExportBgType();
+                const gifDataUrl = await buildAnimatedGif(imgFrames, bgType, (ratio) => {
+                    document.getElementById('gif-progress-bar').style.width = `${Math.round(ratio * 100)}%`;
+                });
+
+                closeModal();
+
+                const link = document.createElement('a');
+                link.href = gifDataUrl;
+                const titleSlug = document.getElementById('in-badge').value.trim() || 'silver_card';
+                link.download = `hechuang_ui_${titleSlug}_dynamic.gif`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                const probe = new Image();
+                probe.onload = () => {
+                    showModal("动态 GIF 导出成功", `灵动卡片动图（GIF，尺寸：${probe.width} × ${probe.height} px）已成功生成！`);
+                };
+                probe.src = imgFrames[0];
+
+            } catch (err) {
+                console.error("GIF export failed:", err);
+                closeModal();
+                const hint = err && err.message ? err.message : '未知错误';
+                showModal("系统异常", `GIF 生成失败：${hint}<br><br>建议用 VS Code「Live Server」或类似工具打开本页（不要直接双击 html），并确认 assets/gif.js、gif.worker.js 存在。`);
+            }
+        }
+
+        // ==================== 弹窗系统 ====================
+        function showModal(title, text, showButtons = true) {
+            document.getElementById('modal-title').innerText = title;
+            const bodyEl = document.getElementById('modal-body');
+
+            if (typeof text === 'string' && text.includes('<div')) {
+                bodyEl.innerHTML = text;
+            } else {
+                bodyEl.innerHTML = `<p class="text-xs text-slate-600 leading-relaxed">${text}</p>`;
+            }
+
+            const modal = document.getElementById('ui-modal');
+            const closeBtn = modal.querySelector('button[onclick="closeModal()"]');
+            const footer = modal.querySelector('.bg-gray-50');
+
+            if (showButtons) {
+                closeBtn.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                footer.classList.add('flex');
+            } else {
+                closeBtn.classList.add('hidden');
+                footer.classList.remove('flex');
+                footer.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.querySelector('.bg-white').classList.remove('scale-95');
+            modal.querySelector('.bg-white').classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('ui-modal');
+            modal.querySelector('.bg-white').classList.remove('scale-100');
+            modal.querySelector('.bg-white').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 100);
+        }
+    </script>
+</body>
+</html>
